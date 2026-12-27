@@ -17,6 +17,9 @@ const VARIATION_MODIFIER_END = 0xfe0f
 const DIACRITICAL_MARKS_START = 0x20d0
 const DIACRITICAL_MARKS_END = 0x20ff
 
+const BLACK_FLAG = 0x1f3f4
+const CANCEL_TAG = 0xe007f
+
 const ZWJ = 0x200d
 
 const GRAPHEMS = [
@@ -91,6 +94,18 @@ function nextUnits (i, string) {
     return 4
   }
 
+  // Subdivision flags use a black flag followed by tag letters or digits
+  // and a cancel tag. Leave incomplete tag sequences alone.
+  if (codePointFromSurrogatePair(currentPair) === BLACK_FLAG) {
+    let end = i + 2
+    while (isFlagTag(string.codePointAt(end))) {
+      end += 2
+    }
+    if (end > i + 2 && string.codePointAt(end) === CANCEL_TAG) {
+      return end + 2 - i
+    }
+  }
+
   // If the next pair make a Fitzpatrick skin tone
   // modifier, take 4
   // See http://emojipedia.org/modifiers/
@@ -110,6 +125,10 @@ function isFirstOfSurrogatePair (string) {
 
 function isRegionalIndicator (string) {
   return betweenInclusive(codePointFromSurrogatePair(string), REGIONAL_INDICATOR_START, REGIONAL_INDICATOR_END)
+}
+
+function isFlagTag (codePoint) {
+  return betweenInclusive(codePoint, 0xe0030, 0xe0039) || betweenInclusive(codePoint, 0xe0061, 0xe007a)
 }
 
 function isFitzpatrickModifier (string) {

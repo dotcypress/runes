@@ -128,3 +128,17 @@ test('✂️  substring', (t) => {
   t.deepEqual(substring('👨‍👨‍👧‍👧abc', 1), 'abc')
   t.deepEqual(substring('👨‍👨‍👧‍👧abcd', 2), 'bcd')
 })
+
+test('Runes should keep subdivision flags together', (t) => {
+  const wales = String.fromCodePoint(0x1f3f4, 0xe0067, 0xe0062, 0xe0077, 0xe006c, 0xe0073, 0xe007f)
+  const england = String.fromCodePoint(0x1f3f4, 0xe0067, 0xe0062, 0xe0065, 0xe006e, 0xe0067, 0xe007f)
+  const text = 'a' + wales + england + '🇯🇲b'
+  t.deepEqual(runes(text), ['a', wales, england, '🇯🇲', 'b'])
+  t.is(substring(text, 1, 1), wales)
+})
+
+test('Runes should leave a black flag and incomplete tags separate', (t) => {
+  const flag = String.fromCodePoint(0x1f3f4)
+  const tag = String.fromCodePoint(0xe0067)
+  t.deepEqual(runes(flag + 'a' + flag + tag + 'b'), [flag, 'a', flag, tag, 'b'])
+})
